@@ -1,0 +1,10 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'none'; frame-src 'none'; font-src 'self' data:; object-src 'none'; base-uri 'self'; worker-src 'self' blob:; form-action 'none';
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/version.json
+  Cache-Control: no-cache, no-store, must-revalidate

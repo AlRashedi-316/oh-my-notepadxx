@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "notepadxx": {
+      "command": "/ABS/PATH/TO/NOTEPADXXX/notepadxx-oxide/target/release/notepadxx-mcp",
+      "args": [
+        "--root",
+        "/ABS/PATH/TO/WORKSPACE",
+        "--bridge-port",
+        "31600",
+        "--bridge-token-env",
+        "NOTEPADXX_MCP_TOKEN"
+      ],
+      "env": {
+        "NOTEPADXX_MCP_TOKEN": "<your-64-hex-pairing-token>"
+      }
+    }
+  }
+}

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- srcdoc remains available; block script-driven preview self-navigation. -->
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'none'; font-src 'self' data:; object-src 'none'; base-uri 'self'; worker-src 'self' blob:; form-action 'none';" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="/logo.webp" sizes="512x512" type="image/webp" />
+    <link rel="icon" href="/logo.png" sizes="512x512" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <link rel="mask-icon" href="/maskable-icon-512x512.png" color="#0f172a" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Oh My NotepadXX — A powerful, browser-based code editor with dual-pane split editing, syntax highlighting, and true offline support." />
+    <meta name="author" content="Ali AlRashedi" />
+    <meta name="contributor" content="Ali AlRashedi" />
+    <meta name="keywords" content="NotepadXX, Oh My NotepadXX, code editor, notepad++, monaco editor, web editor, PWA, offline editor, TypeScript editor, syntax highlighting, split editor" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="msapplication-TileColor" content="#0f172a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Oh My NotepadXX" />
+    <meta property="og:title" content="Oh My NotepadXX" />
+    <meta property="og:description" content="Oh My NotepadXX — A powerful, browser-based code editor with dual-pane split editing, syntax highlighting, and true offline support." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Oh My NotepadXX" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Oh My NotepadXX" />
+    <meta name="twitter:description" content="Oh My NotepadXX — A powerful, browser-based code editor with dual-pane split editing, syntax highlighting, and true offline support." />
+    <title>Oh My NotepadXX</title>
+
+    <style>
+      #root-loading-skeleton {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        background-color: #ffffff;
+        color: #09090b;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        user-select: none;
+        overflow: hidden;
+      }
+      .dark #root-loading-skeleton {
+        background-color: #0e0e0e;
+        color: #f4f4f5;
+      }
+
+      /* Wireframe base */
+      .sk-block {
+        background-color: #e4e4e7;
+        border-radius: 0.25rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .dark .sk-block {
+        background-color: #27272a;
+      }
+
+      @keyframes sk-pulse {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+      .sk-pulse {
+        animation: sk-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      /* Tier 1: Ribbon Tab Strip */
+      .sk-ribbon-tier1 {
+        height: 2.125rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 0.5rem;
+        border-bottom: 0.0625rem solid #e5e7eb;
+        background-color: #f4f4f5;
+      }
+      .dark .sk-ribbon-tier1 {
+        border-bottom-color: #262626;
+        background-color: #121212;
+      }
+      .sk-ribbon-tabs {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        height: 100%;
+      }
+      .sk-ribbon-tab {
+        height: 1.5rem;
+        border-radius: 0.25rem;
+        display: flex;
+        align-items: center;
+      }
+      .sk-ribbon-tab.active {
+        background-color: #ffffff;
+        border-bottom: 0.125rem solid #09090b;
+        border-top-left-radius: 0.25rem;
+        border-top-right-radius: 0.25rem;
+      }
+      .dark .sk-ribbon-tab.active {
+        background-color: #0e0e0e;
+        border-bottom-color: #f4f4f5;
+      }
+      .sk-tab-pill {
+        height: 0.625rem;
+        border-radius: 0.1875rem;
+        background-color: #d4d4d8;
+      }
+      .dark .sk-tab-pill {
+        background-color: #3f3f46;
+      }
+      .sk-ribbon-tab.active .sk-tab-pill {
+        background-color: #71717a;
+      }
+      .dark .sk-ribbon-tab.active .sk-tab-pill {
+        background-color: #a1a1aa;
+      }
+      .sk-ribbon-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+      .sk-action-pill {
+        height: 1.25rem;
+        border-radius: 0.25rem;
+        background-color: #e4e4e7;
+      }
+      .dark .sk-action-pill {
+        background-color: #27272a;
+      }
+
+      /* Tier 2: Ribbon Body */
+      .sk-ribbon-tier2 {
+        height: 3.875rem;
+        display: flex;
+        align-items: stretch;
+        padding: 0.25rem 0.5rem;
+        border-bottom: 0.0625rem solid #e5e7eb;
+        background-color: #ffffff;
+        gap: 0.25rem;
+      }
+      .dark .sk-ribbon-tier2 {
+        border-bottom-color: #262626;
+        background-color: #0e0e0e;
+      }
+      .sk-group {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-right: 0.0625rem solid #e5e7eb;
+        padding-right: 0.5rem;
+        margin-right: 0.25rem;
+      }
+      .dark .sk-group {
+        border-right-color: #262626;
+      }
+      .sk-group-buttons {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+      .sk-btn-chip {
+        height: 1.75rem;
+        border-radius: 0.25rem;
+        border: 0.0625rem solid #e5e7eb;
+        background: #f4f4f5;
+      }
+      .dark .sk-btn-chip {
+        border-color: #262626;
+        background: #18181b;
+      }
+      .sk-group-label-bar {
+        height: 0.4375rem;
+        width: 1.75rem;
+        margin: 0 auto;
+        border-radius: 0.125rem;
+        background-color: #e4e4e7;
+      }
+      .dark .sk-group-label-bar {
+        background-color: #27272a;
+      }
+
+      /* Tab Strip */
+      .sk-tab-strip {
+        height: 2.1875rem;
+        display: flex;
+        align-items: center;
+        padding: 0.375rem 0.5rem 0 0.5rem;
+        border-bottom: 0.0625rem solid #e5e7eb;
+        background-color: #f4f4f5;
+        gap: 0.25rem;
+      }
+      .dark .sk-tab-strip {
+        border-bottom-color: #262626;
+        background-color: #141414;
+      }
+      .sk-editor-tab {
+        height: 1.75rem;
+        padding: 0 0.625rem;
+        border-top-left-radius: 0.25rem;
+        border-top-right-radius: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border: 0.0625rem solid #e5e7eb;
+        border-bottom: none;
+        background: #ffffff;
+        border-top: 0.125rem solid #09090b;
+      }
+      .dark .sk-editor-tab {
+        border-color: #262626;
+        border-bottom: none;
+        background: #0e0e0e;
+        border-top: 0.125rem solid #f4f4f5;
+      }
+      .sk-tab-title-bar {
+        width: 3.75rem;
+        height: 0.625rem;
+        border-radius: 0.1875rem;
+        background-color: #d4d4d8;
+      }
+      .dark .sk-tab-title-bar {
+        background-color: #3f3f46;
+      }
+      .sk-tab-close-box {
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 0.125rem;
+        background-color: #e4e4e7;
+      }
+      .dark .sk-tab-close-box {
+        background-color: #27272a;
+      }
+      .sk-tab-plus {
+        height: 1.625rem;
+        width: 1.625rem;
+        border-radius: 0.25rem;
+        border: 0.0625rem solid #e5e7eb;
+        background: #ffffff;
+      }
+      .dark .sk-tab-plus {
+        border-color: #262626;
+        background: #18181b;
+      }
+
+      /* Editor Canvas & Line Numbers Gutter */
+      .sk-canvas {
+        flex: 1;
+        display: flex;
+        background-color: #ffffff;
+        overflow: hidden;
+      }
+      .dark .sk-canvas {
+        background-color: #0e0e0e;
+      }
+      .sk-gutter {
+        width: 2.875rem;
+        padding: 0.625rem 0.625rem 0.5rem 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.6875rem;
+        border-right: 0.0625rem solid #f4f4f5;
+      }
+      .dark .sk-gutter {
+        border-right-color: #1f1f1f;
+      }
+      .sk-gutter-line {
+        height: 0.5rem;
+        border-radius: 0.125rem;
+        background-color: #e4e4e7;
+      }
+      .dark .sk-gutter-line {
+        background-color: #27272a;
+      }
+      .sk-body-lines {
+        flex: 1;
+        padding: 0.625rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6875rem;
+      }
+      .sk-code-line {
+        height: 0.5rem;
+        border-radius: 0.125rem;
+        background-color: #f4f4f5;
+      }
+      .dark .sk-code-line {
+        background-color: #18181b;
+      }
+    </style>
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Oh My NotepadXX","description":"Oh My NotepadXX is a powerful, browser-based code editor with dual-pane split editing, syntax highlighting, and true offline support.","applicationCategory":"DeveloperApplication","operatingSystem":"Browser","author":{"@type":"Person","name":"Ali AlRashedi"}}
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <div id="root-loading-skeleton" class="sk-pulse" aria-hidden="true">
+        <!-- Tier 1: Ribbon Tab Strip -->
+        <div class="sk-ribbon-tier1">
+          <div class="sk-ribbon-tabs">
+            <div class="sk-ribbon-tab active" style="padding: 0 0.75rem;"><div class="sk-tab-pill" style="width: 2.5rem;"></div></div>
+            <div class="sk-ribbon-tab" style="padding: 0 0.625rem;"><div class="sk-tab-pill" style="width: 1.875rem;"></div></div>
+            <div class="sk-ribbon-tab" style="padding: 0 0.625rem;"><div class="sk-tab-pill" style="width: 2rem;"></div></div>
+            <div class="sk-ribbon-tab" style="padding: 0 0.625rem;"><div class="sk-tab-pill" style="width: 5rem;"></div></div>
+            <div class="sk-ribbon-tab" style="padding: 0 0.625rem;"><div class="sk-tab-pill" style="width: 5.375rem;"></div></div>
+            <div class="sk-ribbon-tab" style="padding: 0 0.625rem;"><div class="sk-tab-pill" style="width: 2.125rem;"></div></div>
+          </div>
+          <div class="sk-ribbon-actions">
+            <div class="sk-action-pill" style="width: 3.75rem;"></div>
+            <div class="sk-action-pill" style="width: 2.25rem;"></div>
+            <div class="sk-action-pill" style="width: 4rem;"></div>
+          </div>
+        </div>
+
+        <!-- Tier 2: Ribbon Body -->
+        <div class="sk-ribbon-tier2">
+          <div class="sk-group">
+            <div class="sk-group-buttons">
+              <div class="sk-btn-chip" style="width: 2.75rem;"></div>
+              <div class="sk-btn-chip" style="width: 4rem;"></div>
+              <div class="sk-btn-chip" style="width: 2.875rem;"></div>
+              <div class="sk-btn-chip" style="width: 2.875rem;"></div>
+            </div>
+            <div class="sk-group-label-bar" style="width: 1.5rem;"></div>
+          </div>
+          <div class="sk-group">
+            <div class="sk-group-buttons">
+              <div class="sk-btn-chip" style="width: 3.25rem;"></div>
+              <div class="sk-btn-chip" style="width: 2.75rem;"></div>
+              <div class="sk-btn-chip" style="width: 3.375rem;"></div>
+            </div>
+            <div class="sk-group-label-bar" style="width: 2rem;"></div>
+          </div>
+          <div class="sk-group">
+            <div class="sk-group-buttons">
+              <div class="sk-btn-chip" style="width: 4.125rem;"></div>
+              <div class="sk-btn-chip" style="width: 2.75rem;"></div>
+              <div class="sk-btn-chip" style="width: 4.25rem;"></div>
+            </div>
+            <div class="sk-group-label-bar" style="width: 2.25rem;"></div>
+          </div>
+        </div>
+
+        <!-- Tab Strip -->
+        <div class="sk-tab-strip">
+          <div class="sk-editor-tab">
+            <div class="sk-tab-title-bar"></div>
+            <div class="sk-tab-close-box"></div>
+          </div>
+          <div class="sk-tab-plus"></div>
+        </div>
+
+        <!-- Editor Canvas with Line Numbers Gutter -->
+        <div class="sk-canvas">
+          <div class="sk-gutter">
+            <div class="sk-gutter-line" style="width: 0.875rem;"></div>
+            <div class="sk-gutter-line" style="width: 0.875rem;"></div>
+            <div class="sk-gutter-line" style="width: 0.875rem;"></div>
+            <div class="sk-gutter-line" style="width: 0.875rem;"></div>
+            <div class="sk-gutter-line" style="width: 0.875rem;"></div>
+            <div class="sk-gutter-line" style="width: 0.875rem;"></div>
+            <div class="sk-gutter-line" style="width: 0.875rem;"></div>
+            <div class="sk-gutter-line" style="width: 0.875rem;"></div>
+            <div class="sk-gutter-line" style="width: 0.875rem;"></div>
+            <div class="sk-gutter-line" style="width: 1.125rem;"></div>
+            <div class="sk-gutter-line" style="width: 1.125rem;"></div>
+            <div class="sk-gutter-line" style="width: 1.125rem;"></div>
+            <div class="sk-gutter-line" style="width: 1.125rem;"></div>
+            <div class="sk-gutter-line" style="width: 1.125rem;"></div>
+            <div class="sk-gutter-line" style="width: 1.125rem;"></div>
+            <div class="sk-gutter-line" style="width: 1.125rem;"></div>
+          </div>
+          <div class="sk-body-lines">
+            <div class="sk-code-line" style="width: 32%;"></div>
+            <div class="sk-code-line" style="width: 48%; margin-left: 1rem;"></div>
+            <div class="sk-code-line" style="width: 60%; margin-left: 2rem;"></div>
+            <div class="sk-code-line" style="width: 28%; margin-left: 2rem;"></div>
+            <div class="sk-code-line" style="width: 18%; margin-left: 1rem;"></div>
+            <div class="sk-code-line" style="width: 0%; height: 0.5rem;"></div>
+            <div class="sk-code-line" style="width: 72%;"></div>
+            <div class="sk-code-line" style="width: 52%; margin-left: 1rem;"></div>
+            <div class="sk-code-line" style="width: 42%; margin-left: 1rem;"></div>
+            <div class="sk-code-line" style="width: 36%; margin-left: 1rem;"></div>
+            <div class="sk-code-line" style="width: 14%;"></div>
+            <div class="sk-code-line" style="width: 0%; height: 0.5rem;"></div>
+            <div class="sk-code-line" style="width: 45%;"></div>
+            <div class="sk-code-line" style="width: 58%; margin-left: 1rem;"></div>
+            <div class="sk-code-line" style="width: 24%;"></div>
+            <div class="sk-code-line" style="width: 38%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

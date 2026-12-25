@@ -1,0 +1,25 @@
+[package]
+name = "notepadxx-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Pure Rust low-memory Rope text buffer and search engine for notepadxx-oxide"
+
+[dependencies]
+ropey.workspace = true
+regex.workspace = true
+aho-corasick.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tree-sitter = "0.24"
+tree-sitter-python = "0.23"
+tree-sitter-go = "0.23"
+tree-sitter-rust = "0.23"
+tree-sitter-cpp = "0.23"
+tree-sitter-java = "0.23"
+
+[dev-dependencies]

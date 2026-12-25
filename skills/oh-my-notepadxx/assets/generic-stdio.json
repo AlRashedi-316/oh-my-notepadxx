@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "notepadxx": {
+      "command": "/ABS/PATH/TO/NOTEPADXXX/notepadxx-oxide/target/release/notepadxx-mcp",
+      "args": [
+        "--root",
+        "/ABS/PATH/TO/WORKSPACE",
+        "--read-only"
+      ]
+    }
+  }
+}

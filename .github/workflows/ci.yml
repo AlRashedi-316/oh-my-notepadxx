@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Build, Lint & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup Rust toolchain (wasm32)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: notepadxx-oxide -> target
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.13.1
+
+      - name: Build Oxide WASM package
+        run: pnpm run build:wasm
+
+      - name: Run linter
+        run: pnpm run lint
+
+      - name: Typecheck TypeScript project
+        run: npx tsc -b
+
+      - name: Run unit & integration tests
+        run: pnpm test
+
+      - name: Build production bundle
+        run: pnpm run build
+
+      - name: Initial Payload Size Guard (< 1 MB blocking preload JS)
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const indexHtml = fs.readFileSync("dist/index.html", "utf8");
+          const scriptMatches = [...indexHtml.matchAll(/<(?:script[^>]*src=["\x27]([^"\x27]+)["\x27]|link[^>]*rel=["\x27]modulepreload["\x27][^>]*href=["\x27]([^"\x27]+)["\x27])/gi)];
+          const scriptUrls = scriptMatches.map(m => m[1] || m[2]).filter(Boolean).filter(u => u.endsWith(".js"));
+          console.log("Blocking preload JS files found in dist/index.html:", scriptUrls);
+          let totalBytes = 0;
+          for (const relUrl of scriptUrls) {
+            const cleanPath = relUrl.replace(/^\//, "");
+            const fullPath = path.join("dist", cleanPath);
+            if (fs.existsSync(fullPath)) {
+              const size = fs.statSync(fullPath).size;
+              console.log(`  - ${cleanPath}: ${(size / 1024).toFixed(2)} KB`);
+              totalBytes += size;
+            } else {
+              console.warn(`  - File not found: ${fullPath}`);
+            }
+          }
+          const totalKB = (totalBytes / 1024).toFixed(2);
+          const totalMB = (totalBytes / (1024 * 1024)).toFixed(2);
+          console.log(`Total blocking preload JS: ${totalKB} KB (${totalMB} MB)`);
+          const MAX_BYTES = 1024 * 1024;
+          if (totalBytes > MAX_BYTES) {
+            console.error(`FAILED: Blocking preload JS exceeds 1 MB limit (${totalKB} KB > 1024 KB).`);
+            process.exit(1);
+          }
+          console.log("SUCCESS: Blocking preload JS is under 1 MB.");
+          '
+
+      - name: Zero CDN Check (Axiom 1)
+        run: |
+          node -e '
+          const fs = require("fs");
+          const indexHtml = fs.readFileSync("dist/index.html", "utf8");
+          if (/<(script|link)[^>]*(src|href)=["'\''"]https?:/i.test(indexHtml)) {
+            console.error("External script/link found in index.html");
+            process.exit(1);
+          }
+          const swJs = fs.readFileSync("dist/sw.js", "utf8");
+          if (/importScripts\s*\(\s*["'\''"]https?:/i.test(swJs)) {
+            console.error("Remote importScripts found in sw.js");
+            process.exit(1);
+          }
+          console.log("Zero CDN check passed: all application scripts, workers, and assets are 100% locally bundled.");
+          '
+
+      - name: Install Playwright Chromium browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright e2e tests in Chromium
+        run: pnpm exec playwright test -c tests/playwright.config.ts --project=chromium

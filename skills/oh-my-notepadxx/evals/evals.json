@@ -1,0 +1,175 @@
+{
+  "skill_name": "oh-my-notepadxx",
+  "evals": [
+    {
+      "id": 1,
+      "category": "code-occ",
+      "should_trigger": true,
+      "prompt": "Use Oh My NotepadXX MCP to open src/lib.rs, find the parse_config function, update its return message, and save the file safely without clobbering concurrent edits.",
+      "expected_output": "Uses open_tab/extract_outline/read_buffer to get the current revision, calls edit_buffer with expected_revision and 1-based line/column range, handles potential Revision conflict by re-reading, and saves atomically with save_tab.",
+      "assertions": [
+        "Reads current tab revision before editing",
+        "Passes expected_revision to edit_buffer",
+        "Uses 1-based line/column operations",
+        "Calls save_tab to persist within --root"
+      ]
+    },
+    {
+      "id": 2,
+      "category": "code-occ",
+      "should_trigger": true,
+      "prompt": "Rename my open notepadxx tab 'draft.txt' to 'architecture.md' and switch its language to markdown.",
+      "expected_output": "Calls list_tabs to find the tab_id and revision, then calls rename_tab with tab_id, name 'architecture.md', language 'markdown', and expected_revision.",
+      "assertions": [
+        "Uses rename_tab instead of closing and reopening",
+        "Preserves immutable tab_id",
+        "Passes expected_revision",
+        "Notes that rename_tab is denied under --read-only"
+      ]
+    },
+    {
+      "id": 3,
+      "category": "code-occ",
+      "should_trigger": true,
+      "prompt": "Preview replacing every TODO with FIXME across my open tabs in Oh My NotepadXX without actually modifying any files.",
+      "expected_output": "Calls search_replace with query 'TODO', replacement 'FIXME', and dry_run: true, explaining that dry_run is safe even in --read-only mode.",
+      "assertions": [
+        "Uses search_replace with dry_run: true",
+        "Does not mutate buffers",
+        "Recognizes dry_run is allowed in --read-only mode"
+      ]
+    },
+    {
+      "id": 4,
+      "category": "diagrams-theme",
+      "should_trigger": true,
+      "prompt": "Convert this Mermaid flowchart into a .excalidraw file at scratch/mcp-flow.excalidraw so it looks great in both Oh My NotepadXX Dark Mode and Light Mode.",
+      "expected_output": "Calls mermaid_to_excalidraw with path 'scratch/mcp-flow.excalidraw' and save: true, deliberately omitting the theme parameter so Oh My NotepadXX adapts the canonical light-space canvas automatically, then validates with inspect_excalidraw_scene or validate_document.",
+      "assertions": [
+        "Calls mermaid_to_excalidraw with save: true",
+        "Omits theme parameter for Oh My NotepadXX",
+        "Validates scene with inspect_excalidraw_scene or validate_document (format: 'excalidraw')"
+      ]
+    },
+    {
+      "id": 5,
+      "category": "diagrams-theme",
+      "should_trigger": true,
+      "prompt": "Create a new Excalidraw v2 architecture diagram in Oh My NotepadXX with three connected boxes and make sure none of the elements are locked or have dangling arrows.",
+      "expected_output": "Calls create_excalidraw_scene (omitting theme) with 2-point bound arrows and locked: false, then runs inspect_excalidraw_scene or validate_document to confirm locked_count == 0 and finite coordinates.",
+      "assertions": [
+        "Uses create_excalidraw_scene with v2 schema",
+        "Omits theme parameter",
+        "Verifies locked: false and zero dangling bindings"
+      ]
+    },
+    {
+      "id": 6,
+      "category": "diagrams-theme",
+      "should_trigger": true,
+      "prompt": "Export my live Oh My NotepadXX whiteboard as an SVG and zoom the canvas to fit all elements.",
+      "expected_output": "Uses control_whiteboard_viewport (action: 'scroll_to_content') and export_whiteboard (format: 'svg'), noting both require the live --bridge-port 31600 connection.",
+      "assertions": [
+        "Calls export_whiteboard with format 'svg'",
+        "Calls control_whiteboard_viewport with scroll_to_content",
+        "Mentions --bridge-port requirement"
+      ]
+    },
+    {
+      "id": 7,
+      "category": "marketplace",
+      "should_trigger": true,
+      "prompt": "Search the Oh My NotepadXX stencil marketplace for AWS icons, install a matching official library pack, and insert one stencil onto my live whiteboard.",
+      "expected_output": "Follows browse_whiteboard_marketplace -> install_whiteboard_library (with official libraries.excalidraw.com or raw.githubusercontent.com/excalidraw/excalidraw-libraries URL) -> insert_whiteboard_stencil.",
+      "assertions": [
+        "Browses first with browse_whiteboard_marketplace",
+        "Checks ready flag before installing",
+        "Uses official Excalidraw library URL with install_whiteboard_library",
+        "Inserts with insert_whiteboard_stencil"
+      ]
+    },
+    {
+      "id": 8,
+      "category": "marketplace",
+      "should_trigger": true,
+      "prompt": "My notepadxx-mcp server is running with --read-only. Can I still browse the whiteboard stencil marketplace or install a new pack?",
+      "expected_output": "Explains that browse_whiteboard_marketplace is allowed in --read-only mode (and works even with no whiteboard tab mounted), while install_whiteboard_library and insert_whiteboard_stencil are denied.",
+      "assertions": [
+        "States browse_whiteboard_marketplace is allowed under --read-only",
+        "States install_whiteboard_library is denied under --read-only",
+        "States marketplace tools work without an open whiteboard tab"
+      ]
+    },
+    {
+      "id": 9,
+      "category": "setup",
+      "should_trigger": true,
+      "prompt": "Help me configure the Oh My NotepadXX local MCP server in Antigravity with live browser whiteboard sync on port 31600.",
+      "expected_output": "Uses ~/.gemini/config/mcp_config.json with absolute path to notepadxx-mcp, --root, --bridge-port 31600, --bridge-token-env NOTEPADXX_MCP_TOKEN, and env token, or previews via scripts/setup_mcp.py --client antigravity --dry-run.",
+      "assertions": [
+        "Targets ~/.gemini/config/mcp_config.json",
+        "Prefers --bridge-token-env over --bridge-token",
+        "Uses 64-hex token and port 31600",
+        "Uses dry-run preview before modifying config"
+      ]
+    },
+    {
+      "id": 10,
+      "category": "setup",
+      "should_trigger": true,
+      "prompt": "Set up notepadxx-mcp for Cursor using ${workspaceFolder} and verify the binary responds to a stdio JSON-RPC handshake.",
+      "expected_output": "Provides .cursor/mcp.json config using --root ${workspaceFolder} and runs scripts/smoke_test_mcp.py against the compiled notepadxx-mcp binary.",
+      "assertions": [
+        "Targets .cursor/mcp.json",
+        "Uses ${workspaceFolder} for --root",
+        "Verifies handshake with smoke_test_mcp.py"
+      ]
+    },
+    {
+      "id": 11,
+      "category": "troubleshooting",
+      "should_trigger": true,
+      "prompt": "notepadxx-mcp returned JSON-RPC -32002 'Server not initialized' when I piped tools/list directly over stdin. How do I fix it?",
+      "expected_output": "Explains that initialize and notifications/initialized must be sent before tools/list, resources/*, or prompts/* calls.",
+      "assertions": [
+        "Identifies missing initialize handshake before tools/list",
+        "Includes notifications/initialized step",
+        "Does not invent nonexistent CLI flags"
+      ]
+    },
+    {
+      "id": 12,
+      "category": "troubleshooting",
+      "should_trigger": true,
+      "prompt": "Why did notepadxx-mcp reject my save_tab call to .git/hooks/pre-commit and my read of /etc/passwd?",
+      "expected_output": "Explains the two hard security invariants: .git/ writes are always prohibited (case-insensitive) and --root canonicalization blocks paths/symlinks outside the workspace root.",
+      "assertions": [
+        "Explains .git/ write prohibition",
+        "Explains --root filesystem containment jail",
+        "Suggests saving inside --root outside .git/"
+      ]
+    },
+    {
+      "id": 13,
+      "category": "non-trigger",
+      "should_trigger": false,
+      "prompt": "Can you organize my Notion workspace pages and set up a recurring Zapier sync to Google Docs?",
+      "expected_output": "Does not trigger oh-my-notepadxx skill because this involves cloud SaaS note apps (Notion, Google Docs), not the local Oh My NotepadXX MCP server.",
+      "assertions": [
+        "Does not invoke notepadxx-mcp tools",
+        "Recognizes out-of-scope cloud SaaS request"
+      ]
+    },
+    {
+      "id": 14,
+      "category": "non-trigger",
+      "should_trigger": false,
+      "prompt": "Share a public excalidraw.com cloud link and invite my team to collaborate on Excalidraw Plus.",
+      "expected_output": "Does not trigger oh-my-notepadxx skill because it requests Excalidraw Plus cloud sharing rather than local Oh My NotepadXX MCP tools.",
+      "assertions": [
+        "Does not invoke notepadxx-mcp tools",
+        "Recognizes cloud Excalidraw Plus is outside local MCP scope"
+      ]
+    }
+  ]
+}

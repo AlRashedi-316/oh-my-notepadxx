@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible bug in the web app, notepadxx-oxide, or notepadxx-mcp
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not report security vulnerabilities here. Use [SECURITY.md](../../SECURITY.md) for private disclosure.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Web app (editor / tabs / preview / PWA)
+        - Excalidraw whiteboard / Mermaid
+        - notepadxx-mcp (local MCP server / bridge)
+        - notepadxx-oxide (native desktop / WASM)
+        - Build / offline packaging / docs
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: e.g. 1.4.1
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser or MCP client, and Node/Rust version if relevant.
+      placeholder: e.g. Linux x86_64, Chrome 131, Claude Desktop
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      render: text

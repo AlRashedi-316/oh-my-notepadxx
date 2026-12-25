@@ -1,0 +1,127 @@
+name: notepadxx-oxide CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-lint:
+    name: Rustfmt & Clippy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: notepadxx-oxide
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: notepadxx-oxide -> target
+      - name: Check Formatting
+        run: cargo fmt --all --check
+      - name: Clippy Static Analysis
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Clippy WASM Target Analysis
+        run: cargo clippy -p notepadxx-wasm --target wasm32-unknown-unknown -- -D warnings
+
+  rust-test:
+    name: Workspace Unit & Integration Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: notepadxx-oxide
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: notepadxx-oxide -> target
+      - name: Run Cargo Tests
+        run: cargo test --workspace --all-features
+
+  rust-audit:
+    name: Cargo Advisory Audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: notepadxx-oxide
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@cargo-audit
+      - name: Run Cargo Audit
+        run: cargo audit
+
+  wasm-build-test:
+    name: WebAssembly Build & Size Guard
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: notepadxx-oxide
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: notepadxx-oxide -> target
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.13.1
+      - name: Test WASM Crate Headless
+        run: wasm-pack test --node crates/wasm
+      - name: Build Web Target
+        run: wasm-pack build --target web --release crates/wasm
+      - name: Verify WASM Size (< 2MB)
+        run: |
+          WASM_FILE=$(find crates/wasm/pkg -name "*.wasm")
+          if [ -z "$WASM_FILE" ]; then
+            echo "Error: WASM file not generated"
+            exit 1
+          fi
+          SIZE=$(wc -c < "$WASM_FILE")
+          echo "Generated WASM bundle: $WASM_FILE ($SIZE bytes)"
+          if [ "$SIZE" -gt 2097152 ]; then
+            echo "Error: WASM binary exceeds 2 MB limit"
+            exit 1
+          fi
+
+  native-build:
+    name: Native Binary Matrix (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: notepadxx-oxide
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: notepadxx-oxide -> target
+      - name: Run Native Workspace Tests (${{ matrix.os }})
+        if: matrix.os == 'macos-latest' || matrix.os == 'windows-latest'
+        run: cargo test --workspace
+      - name: Build Native Binaries
+        run: cargo build --release --bin notepadxx-oxide --bin notepadxx-mcp
+      - name: Upload Binary Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: notepadxx-oxide-${{ matrix.os }}
+          path: |
+            notepadxx-oxide/target/release/notepadxx-oxide
+            notepadxx-oxide/target/release/notepadxx-oxide.exe
+            notepadxx-oxide/target/release/notepadxx-mcp
+            notepadxx-oxide/target/release/notepadxx-mcp.exe

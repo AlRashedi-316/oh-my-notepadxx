@@ -1,0 +1,64 @@
+{
+  "container": "@vscode/tree-sitter-wasm",
+  "version": "0.3.1",
+  "version_source": "https://github.com/microsoft/vscode-tree-sitter-wasm/blob/v0.3.1/package-lock.json",
+  "note": "Grammar versions are the upstream container lockfile's pins; WASM hashes identify the installed container bytes, not proof of a reproducible source build. License texts were read from the corresponding upstream version tags. Packaging never fetches these URLs.",
+  "grammars": [
+    {
+      "name": "tree-sitter-javascript",
+      "version": "0.25.0",
+      "wasm_sha256": "5fb488d0cabb4775a594bab85682de5ad6ce83c0d6ac997a9f82dd084d571240",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2014 Max Brunsfeld",
+      "license_source": "https://raw.githubusercontent.com/tree-sitter/tree-sitter-javascript/v0.25.0/LICENSE"
+    },
+    {
+      "name": "tree-sitter-typescript",
+      "version": "0.23.2",
+      "wasm_sha256": "778025db5a8be0e70f8ccc3671e486dfeddd048c25d9e8a70c26de2e1bf6f97d",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2017 Max Brunsfeld",
+      "license_source": "https://raw.githubusercontent.com/tree-sitter/tree-sitter-typescript/v0.23.2/LICENSE"
+    },
+    {
+      "name": "tree-sitter-python",
+      "version": "0.25.0",
+      "wasm_sha256": "16108b50df4ee9a30168794252ab55e7c93bfc5765d7fa0aa3e335752c515f47",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2016 Max Brunsfeld",
+      "license_source": "https://raw.githubusercontent.com/tree-sitter/tree-sitter-python/v0.25.0/LICENSE"
+    },
+    {
+      "name": "tree-sitter-go",
+      "version": "0.25.0",
+      "wasm_sha256": "9504573f352b20be7f2f1911754d710622aedc15afff16d5ed8fb5645681aee7",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2016 Max Brunsfeld",
+      "license_source": "https://raw.githubusercontent.com/tree-sitter/tree-sitter-go/v0.25.0/LICENSE"
+    },
+    {
+      "name": "tree-sitter-rust",
+      "version": "0.23.2",
+      "wasm_sha256": "0dac14947cb04d94466e3df659f80a4e264c216a60b3eda175eae4cf12ed7a8d",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2017 Max Brunsfeld",
+      "license_source": "https://raw.githubusercontent.com/tree-sitter/tree-sitter-rust/v0.23.2/LICENSE"
+    },
+    {
+      "name": "tree-sitter-cpp",
+      "version": "0.23.4",
+      "wasm_sha256": "77a65bd42f43c2dcd69af40c12a6c32d6ed81d360c025e9feb28911f8339fd69",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2014 Max Brunsfeld",
+      "license_source": "https://raw.githubusercontent.com/tree-sitter/tree-sitter-cpp/v0.23.4/LICENSE"
+    },
+    {
+      "name": "tree-sitter-java",
+      "version": "0.23.5",
+      "wasm_sha256": "4fdeac4ca6ca089f06c6f7e562abcac1733cd465728cc7031ebb73c2019122c4",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2017 Max Brunsfeld",
+      "license_source": "https://raw.githubusercontent.com/tree-sitter/tree-sitter-java/v0.23.5/LICENSE"
+    }
+  ]
+}
