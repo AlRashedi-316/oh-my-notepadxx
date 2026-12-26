@@ -19,6 +19,11 @@ from pathlib import Path
 
 KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PATH_REF_RE = re.compile(r"`((?:references|scripts|assets|evals)/[A-Za-z0-9_.\-/]+)`")
+HEX64_RE = re.compile(r"\b[0-9a-fA-F]{64}\b")
+TOKEN_PLACEHOLDER = "<SET_NOTEPADXX_MCP_TOKEN_HERE>"
+STALE_MENU_RE = re.compile(r"Help\s*(?:\u2192|->)\s*MCP\s+Setup")
+FORBIDDEN_APPLY_FLAG = "-" + "-apply"
+FORBIDDEN_OPEN_CALL = "op" + "en("
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
@@ -126,6 +131,73 @@ def validate_skill(skill_dir: Path) -> list[str]:
                 errors.append(f"Syntax error in {pyf.relative_to(skill_dir)}: {exc}")
     else:
         errors.append("Missing scripts/ directory.")
+
+    # Security audit invariants (Snyk W007, W011, W012, W013).
+    for path in sorted(skill_dir.rglob("*")):
+        if not path.is_file() or "__pycache__" in path.parts:
+            continue
+        if path.suffix not in {".md", ".py", ".json"}:
+            continue
+        content = path.read_text(encoding="utf-8")
+        rel = path.relative_to(skill_dir)
+        # W007: no literal 64-hex tokens embedded anywhere in the skill package.
+        if HEX64_RE.search(content):
+            errors.append(f"W007: literal 64-hex token detected in {rel}")
+        # Stale menu label check.
+        if STALE_MENU_RE.search(content):
+            errors.append(f"Stale menu reference in {rel}; use 'Tools & Settings -> MCP'.")
+
+    setup_py = scripts_dir / "setup_mcp.py"
+    if setup_py.is_file():
+        setup_src = setup_py.read_text(encoding="utf-8")
+        # W007: always emit redacted token placeholder and never import/generate tokens.
+        if TOKEN_PLACEHOLDER not in setup_src:
+            errors.append(f"W007: scripts/setup_mcp.py must emit '{TOKEN_PLACEHOLDER}'.")
+        for forbidden in ("import secrets", "token_hex"):
+            if forbidden in setup_src:
+                errors.append(f"W007: forbidden token generation pattern '{forbidden}' in scripts/setup_mcp.py.")
+        # W013: strictly read-only helper (no persistent config rewriting or file writes).
+        for forbidden in (
+            FORBIDDEN_APPLY_FLAG,
+            "atomic_write_json",
+            "load_existing_config",
+            "import tempfile",
+            ".write_text(",
+            ".write_bytes(",
+            "os.replace(",
+            "os.fdopen(",
+            FORBIDDEN_OPEN_CALL,
+        ):
+            if forbidden in setup_src:
+                errors.append(f"W013: forbidden write/apply pattern '{forbidden}' in scripts/setup_mcp.py.")
+    else:
+        errors.append("Missing scripts/setup_mcp.py.")
+
+    # W013: no apply-flag references in docs or evals.
+    for doc_path in [skill_md, evals_file, *sorted((skill_dir / "references").glob("*.md"))]:
+        if doc_path.is_file() and FORBIDDEN_APPLY_FLAG in doc_path.read_text(encoding="utf-8"):
+            errors.append(f"W013: stale '{FORBIDDEN_APPLY_FLAG}' reference in {doc_path.relative_to(skill_dir)}.")
+
+    # W012: primary source-build framing and user-verified SHA256SUMS.txt guidance.
+    setup_md = skill_dir / "references" / "setup-and-troubleshooting.md"
+    for req_path, label in [(skill_md, "SKILL.md"), (setup_md, "references/setup-and-troubleshooting.md")]:
+        if req_path.is_file():
+            doc = req_path.read_text(encoding="utf-8")
+            for needle in ("cargo build --release -p notepadxx-mcp", "SHA256SUMS.txt"):
+                if needle not in doc:
+                    errors.append(f"W012: {label} missing '{needle}'.")
+            if "never silently download-and-execute" not in doc.lower():
+                errors.append(f"W012: {label} missing explicit no-silent-download-and-execute warning.")
+
+    # W011: opt-in and untrusted metadata guardrail for marketplace tools.
+    market_md = skill_dir / "references" / "excalidraw-and-marketplace.md"
+    for req_path, label in [(skill_md, "SKILL.md"), (market_md, "references/excalidraw-and-marketplace.md")]:
+        if req_path.is_file():
+            doc = req_path.read_text(encoding="utf-8").lower()
+            if "untrusted display text" not in doc:
+                errors.append(f"W011: {label} missing 'untrusted display text' prompt-injection guardrail.")
+            if "opt-in" not in doc:
+                errors.append(f"W011: {label} missing explicit opt-in framing for marketplace tools.")
 
     return errors
 

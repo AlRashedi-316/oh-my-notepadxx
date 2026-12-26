@@ -1,23 +1,10 @@
 # Setup & Troubleshooting (`notepadxx-mcp`)
 
-## 1. Downloading or Building the Binary
+## 1. Building or Verifying the Binary
 
-### Option A: Prebuilt Binary (Recommended)
+### Option A: Build from Source (Recommended)
 
-Download `notepadxx-mcp` from the [latest GitHub Release](https://github.com/AlRashedi-316/oh-my-notepadxx/releases/latest):
-
-| Platform | Binary |
-| :--- | :--- |
-| **Linux (x86_64)** | `notepadxx-mcp-linux-x86_64` |
-| **macOS (Apple Silicon)** | `notepadxx-mcp-macos-arm64` |
-| **Windows (x86_64)** | `notepadxx-mcp-windows-x86_64.exe` |
-| **Checksums** | `SHA256SUMS.txt` |
-
-On Linux/macOS, verify against `SHA256SUMS.txt` and make it executable (`chmod +x notepadxx-mcp-*`).
-
-### Option B: Build from Source (Requires Rust)
-
-From the repository root:
+Building locally from source is the primary verifiable path (requires Rust). From the repository root:
 
 ```bash
 cd notepadxx-oxide
@@ -34,6 +21,22 @@ Verify:
 ./notepadxx-oxide/target/release/notepadxx-mcp --version
 ./notepadxx-oxide/target/release/notepadxx-mcp --help
 ```
+
+### Option B: Prebuilt Binary (User-Verified Download)
+
+If the user prefers a prebuilt binary, the **user** should download it directly from the [latest GitHub Release](https://github.com/AlRashedi-316/oh-my-notepadxx/releases/latest) along with `SHA256SUMS.txt`. **Agents must never silently download-and-execute prebuilt binaries.**
+
+| Platform | Binary |
+| :--- | :--- |
+| **Linux (x86_64)** | `notepadxx-mcp-linux-x86_64` |
+| **macOS (Apple Silicon)** | `notepadxx-mcp-macos-arm64` |
+| **Windows (x86_64)** | `notepadxx-mcp-windows-x86_64.exe` |
+| **Checksums** | `SHA256SUMS.txt` |
+
+Verify the SHA-256 checksum against `SHA256SUMS.txt` before running it:
+- **Linux:** `sha256sum -c SHA256SUMS.txt --ignore-missing && chmod +x notepadxx-mcp-linux-x86_64`
+- **macOS:** `shasum -a 256 -c SHA256SUMS.txt --ignore-missing && chmod +x notepadxx-mcp-macos-arm64`
+- **Windows (PowerShell):** `Get-FileHash .\notepadxx-mcp-windows-x86_64.exe -Algorithm SHA256` (compare exact digest against `SHA256SUMS.txt`).
 
 ### Complete CLI Flag Reference
 
@@ -53,13 +56,13 @@ Note: `--sandbox-worker` is an internal first-argument mode used by `transform_b
 
 ---
 
-## 2. 4-Step Guided Pairing (`Help → MCP Setup`)
+## 2. 4-Step Guided Pairing (`Tools & Settings -> MCP`)
 
-Inside the Oh My NotepadXX PWA (`pnpm run dev` → `http://localhost:5173`):
+Inside the Oh My NotepadXX PWA (`pnpm run dev` -> `http://localhost:5173`):
 
 1. **Step 1 — Choose Connection Mode:** Keep **Option 1 — Local MCP** active (`Free · Offline · Unlimited`).
-2. **Step 2 — Set Your Local Port & Secret Token:** Confirm port `31600` and click **Generate** (or paste your 64-hex `NOTEPADXX_MCP_TOKEN`).
-3. **Step 3 — Paste Config Into Your AI Client & Reload It:** Pick **Antigravity**, **Claude Desktop**, **Cursor**, **Codex**, or **Other / Any MCP Client**. Paste the JSON (always using full absolute paths), save, and reload/restart the client.
+2. **Step 2 — Set Your Local Port & Secret Token:** Confirm port `31600` and click **Generate** locally (or generate a 64-hex token in your own shell via `openssl rand -hex 32`). Never paste real tokens into chat.
+3. **Step 3 — Paste Config Into Your AI Client & Reload It:** Pick **Antigravity**, **Claude Desktop**, **Cursor**, **Codex**, or **Other / Any MCP Client**. Paste the JSON (always using full absolute paths), replace `<SET_NOTEPADXX_MCP_TOKEN_HERE>` locally, save, and reload/restart the client.
 4. **Step 4 — Connect & Test:** Click **Connect & Test**. Once connected to `ws://127.0.0.1:31600/ws?token=...`, the Ribbon button switches to **Local MCP** and browser refreshes auto-reconnect using IndexedDB config.
 
 ---
@@ -70,13 +73,17 @@ Templates are ready in `../assets/`:
 
 | Client | Config File Location | Asset Template |
 | :--- | :--- | :--- |
-| **Antigravity** | `~/.gemini/config/mcp_config.json` (`%USERPROFILE%\.gemini\config\mcp_config.json` on Windows) | `assets/antigravity.json` |
-| **Claude Desktop** | macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`<br>Windows: `%APPDATA%\Claude\claude_desktop_config.json`<br>Linux: `~/.config/Claude/claude_desktop_config.json` | `assets/claude-desktop.json` |
-| **Cursor** | `.cursor/mcp.json` (project, supports `${workspaceFolder}`) or `~/.cursor/mcp.json` | `assets/cursor.json` |
+| **Antigravity** | `~/.gemini/config/mcp_config.json` (`%USERPROFILE%\.gemini\config\mcp_config.json` on Windows) — manual edit only, never auto-edit without explicit user approval | `assets/antigravity.json` |
+| **Claude Desktop** | macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`<br>Windows: `%APPDATA%\Claude\claude_desktop_config.json`<br>Linux: `~/.config/Claude/claude_desktop_config.json` — manual edit only, never auto-edit without explicit user approval | `assets/claude-desktop.json` |
+| **Cursor** | `.cursor/mcp.json` (project, supports `${workspaceFolder}`) or `~/.cursor/mcp.json` — manual edit only, never auto-edit without explicit user approval | `assets/cursor.json` |
 | **Codex** | `~/.codex/mcp.json` | `assets/codex.json` |
 | **Other / Any MCP Client** (VS Code, Windsurf, Cline, Zed, custom stdio host) | Client's standard `mcpServers` JSON config | `assets/generic-stdio.json` |
 
-Automate safe previews or atomic updates with `scripts/setup_mcp.py` (defaults to `--dry-run`).
+Print a safe redacted JSON template (with `"<SET_NOTEPADXX_MCP_TOKEN_HERE>"`) using the read-only `scripts/setup_mcp.py` helper. It never modifies files or prints real tokens:
+
+```bash
+python3 skills/oh-my-notepadxx/scripts/setup_mcp.py --client antigravity --root /ABS/PATH/TO/WORKSPACE
+```
 
 ---
 
@@ -103,8 +110,8 @@ python3 skills/oh-my-notepadxx/scripts/smoke_test_mcp.py \
 | `isError: true`: `Writes into '.git' are prohibited: ...` | Attempted write to a `.git/` path segment | Save output outside `.git/` (e.g., `docs/` or `scratch/`). |
 | `isError: true`: `Operation '<tool>' denied in --read-only mode` | Mutating tool called while `--read-only` flag is active | Remove `--read-only` from `args` and reload the MCP client (or use `browse_whiteboard_marketplace` / `dry_run: true`). |
 | `isError: true`: `Revision conflict for tab '<id>': expected <exp>, current <cur>` | Stale `expected_revision` (buffer changed since last read) | Call `read_buffer` or `list_tabs` to fetch the latest `revision`, merge changes, and retry. |
-| `isError: true`: `Live browser whiteboard bridge is not active for '<tool>'` | Bridge tool called without `--bridge-port` enabled | Add `--bridge-port 31600 --bridge-token-env NOTEPADXX_MCP_TOKEN` and connect the browser via **Help → MCP Setup**. |
-| `Error: failed to bind --bridge-port on 127.0.0.1:<port>` | Port already in use by another process or stale server | Pick a free port (or stop the existing process) and update both client config and **Help → MCP Setup**. |
+| `isError: true`: `Live browser whiteboard bridge is not active for '<tool>'` | Bridge tool called without `--bridge-port` enabled | Add `--bridge-port 31600 --bridge-token-env NOTEPADXX_MCP_TOKEN` and connect the browser via **Tools & Settings -> MCP**. |
+| `Error: failed to bind --bridge-port on 127.0.0.1:<port>` | Port already in use by another process or stale server | Pick a free port (or stop the existing process) and update both client config and **Tools & Settings -> MCP**. |
 | HTTP `401 Unauthorized` / `403 Forbidden` on WebSocket upgrade | Token mismatch (must be identical 64-hex string) or disallowed/missing `Origin` or duplicate `Host` header | Regenerate/copy the exact 64-hex token into both client `env` and browser setup, and open the PWA from an allowed origin (`http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:4173`, `http://127.0.0.1:4173`, or official hosted origins). |
 | `Error: --bridge-token and --bridge-token-env are mutually exclusive` | Both flags passed together | Keep only `--bridge-token-env` (recommended). |
 | `Error: --bridge-token and --bridge-token-env require --bridge-port` | Token flag passed without `--bridge-port` | Add `--bridge-port 31600`. |

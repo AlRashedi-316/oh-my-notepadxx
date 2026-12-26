@@ -11,7 +11,7 @@
         "NOTEPADXX_MCP_TOKEN"
       ],
       "env": {
-        "NOTEPADXX_MCP_TOKEN": "<your-64-hex-pairing-token>"
+        "NOTEPADXX_MCP_TOKEN": "<SET_NOTEPADXX_MCP_TOKEN_HERE>"
       }
     }
   }
